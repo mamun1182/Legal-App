@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Law Diary Pro</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- AUTH SCREEN (SETUP / LOGIN) -->
+  <div id="authScreen" class="auth-screen">
+    <div class="auth-card">
+      <div class="auth-logo">⚖️</div>
+      <h1>প্রফেশনাল ল ডায়েরী</h1>
+      <p class="auth-sub">অফলাইন ও গুগল ড্রাইভ সিঙ্কড চেম্বার ম্যানেজমেন্ট</p>
+
+      <!-- Initial Setup Form -->
+      <form id="setupForm" class="hidden">
+        <div class="form-group">
+          <label>অ্যাডভোকেটের নাম *</label>
+          <input type="text" id="setupName" placeholder="যেমন: অ্যাডভোকেট কামরুল হাসান" required />
+        </div>
+        <div class="form-group">
+          <label>চেম্বার / বারের নাম</label>
+          <input type="text" id="setupChamber" placeholder="যেমন: ঢাকা জজ কোর্ট বার" />
+        </div>
+        <div class="form-group">
+          <label>লগইন পাসওয়ার্ড তৈরি করুন *</label>
+          <input type="password" id="setupPass" placeholder="কমপক্ষে ৪ অক্ষর" minlength="4" required />
+        </div>
+        <div class="form-group">
+          <label>পাসওয়ার্ড নিশ্চিত করুন *</label>
+          <input type="password" id="setupPassConfirm" placeholder="পুনরায় পাসওয়ার্ড দিন" required />
+        </div>
+        <div class="form-group">
+          <label>রিকভারি পিন (পাসওয়ার্ড ভুলে গেলে কাজে লাগবে) *</label>
+          <input type="text" id="setupPin" placeholder="যেমন: 1971 বা যেকোনো গোপন কোড" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">ডায়েরী শুরু করুন</button>
+      </form>
+
+      <!-- Login Form -->
+      <form id="loginForm" class="hidden">
+        <div class="welcome-user" id="loginWelcomeUser">স্বাগতম</div>
+        <div class="form-group">
+          <label>পাসওয়ার্ড দিন</label>
+          <input type="password" id="loginPass" placeholder="আপনার পাসওয়ার্ড লিখুন" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">লগইন করুন</button>
+        <button type="button" class="btn-link" onclick="toggleResetBox()">পাসওয়ার্ড ভুলে গেছেন?</button>
+      </form>
+
+      <!-- Forgot Password Box -->
+      <form id="resetForm" class="hidden">
+        <div class="form-group">
+          <label>আপনার রিকভারি পিন দিন</label>
+          <input type="text" id="resetPin" placeholder="সেটআপের সময় দেওয়া রিকভারি পিন" required />
+        </div>
+        <div class="form-group">
+          <label>নতুন পাসওয়ার্ড দিন</label>
+          <input type="password" id="resetNewPass" minlength="4" placeholder="নতুন পাসওয়ার্ড" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">পাসওয়ার্ড রিসেট করুন</button>
+        <button type="button" class="btn-link" onclick="toggleResetBox()">লগইনে ফিরে যান</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN APPLICATION -->
+  <div id="appScreen" class="app-screen hidden">
+    <!-- Top App Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="icon-btn" onclick="openDrawer()" aria-label="Menu">☰</button>
+        <div>
+          <h2 id="headerTitle">ড্যাশবোর্ড</h2>
+          <small id="headerSub">অফলাইন মোড</small>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span id="netBadge" class="net-badge">●</span>
+        <button class="btn-add-top" onclick="openCaseModal()">+ মামলা</button>
+      </div>
+    </header>
+
+    <!-- Slide-out Drawer Menu -->
+    <div id="drawerOverlay" class="drawer-overlay hidden" onclick="closeDrawer()"></div>
+    <aside id="sideDrawer" class="side-drawer">
+      <div class="drawer-header">
+        <div class="drawer-avatar">⚖️</div>
+        <div>
+          <h3 id="drawerAdvocateName">অ্যাডভোকেট</h3>
+          <p id="drawerChamberName">চেম্বার</p>
+        </div>
+      </div>
+      <nav class="drawer-nav">
+        <button onclick="switchView('dashboard'); closeDrawer()">🏠 ড্যাশবোর্ড</button>
+        <button onclick="switchView('causelist'); closeDrawer()">📅 কজ লিস্ট (আজ/কাল)</button>
+        <button onclick="switchView('cases'); closeDrawer()">📁 সব মামলা</button>
+        <button onclick="switchView('accused'); closeDrawer()">👥 আসামী তালিকা ও প্রোফাইল</button>
+        <button onclick="switchView('fees'); closeDrawer()">💰 ফিস ও বকেয়া হিসাব</button>
+        <button onclick="switchView('sync'); closeDrawer()">☁️ গুগল ড্রাইভ সিঙ্ক ও ব্যাকআপ</button>
+        <button onclick="switchView('settings'); closeDrawer()">⚙️ সেটিংস</button>
+        <hr />
+        <button class="danger-text" onclick="lockApp()">🔒 লগআউট / লক করুন</button>
+      </nav>
+    </aside>
+
+    <!-- Main Scrollable Content -->
+    <main class="main-content">
+
+      <!-- VIEW 1: DASHBOARD -->
+      <section id="view-dashboard" class="view active">
+        <div class="stats-grid">
+          <div class="stat-card blue" onclick="openCauseFilter('today')">
+            <span class="stat-num" id="statToday">0</span>
+            <span class="stat-label">আজকের মামলা</span>
+          </div>
+          <div class="stat-card teal" onclick="openCauseFilter('tomorrow')">
+            <span class="stat-num" id="statTomorrow">0</span>
+            <span class="stat-label">কালকের মামলা</span>
+          </div>
+          <div class="stat-card indigo" onclick="switchView('cases')">
+            <span class="stat-num" id="statRunning">0</span>
+            <span class="stat-label">চলমান মামলা</span>
+          </div>
+          <div class="stat-card amber" onclick="switchView('accused')">
+            <span class="stat-num" id="statAccused">0</span>
+            <span class="stat-label">মোট আসামী</span>
+          </div>
+        </div>
+
+        <div class="quick-actions">
+          <button class="qa-btn" onclick="openCaseModal()">➕ নতুন মামলা</button>
+          <button class="qa-btn" onclick="openAccusedModal()">👤 নতুন আসামী</button>
+          <button class="qa-btn" onclick="shareCauseList('today')">📤 আজকের লিস্ট</button>
+        </div>
+
+        <div class="section-header">
+          <h3>📅 আজকের কজ লিস্ট</h3>
+          <button class="btn-link" onclick="openCauseFilter('today')">সব দেখুন</button>
+        </div>
+        <div id="dashTodayList" class="card-list"></div>
+
+        <div class="section-header" style="margin-top: 18px;">
+          <h3>⏰ কালকের মামলা</h3>
+          <button class="btn-link" onclick="openCauseFilter('tomorrow')">সব দেখুন</button>
+        </div>
+        <div id="dashTomorrowList" class="card-list"></div>
+      </section>
+
+      <!-- VIEW 2: CAUSE LIST -->
+      <section id="view-causelist" class="view">
+        <div class="pill-tabs" id="causeTabs">
+          <button class="pill active" data-filter="today" onclick="setCauseFilter('today')">আজকে</button>
+          <button class="pill" data-filter="tomorrow" onclick="setCauseFilter('tomorrow')">কালকে</button>
+          <button class="pill" data-filter="upcoming" onclick="setCauseFilter('upcoming')">আসন্ন</button>
+          <button class="pill" data-filter="overdue" onclick="setCauseFilter('overdue')">বকেয়া তারিখ</button>
+          <button class="pill" data-filter="date" onclick="setCauseFilter('date')">তারিখ বাছুন</button>
+        </div>
+
+        <div id="causeDatePickerWrap" class="card hidden" style="margin-bottom: 12px;">
+          <label style="font-size:13px;font-weight:600;">নির্দিষ্ট তারিখ বেছে নিন:</label>
+          <input type="date" id="causeCustomDate" onchange="renderCauseList()" style="margin-top:6px;" />
+        </div>
+
+        <div class="section-header">
+          <span id="causeListCount" style="font-size:14px;font-weight:600;">মোট ০টি মামলা</span>
+          <button class="btn btn-sm btn-outline" onclick="shareCauseList(currentCauseFilter)">📤 কজ লিস্ট শেয়ার</button>
+        </div>
+
+        <div id="causeListContainer" class="card-list"></div>
+      </section>
+
+      <!-- VIEW 3: ALL CASES -->
+      <section id="view-cases" class="view">
+        <div class="search-bar">
+          <input type="text" id="caseSearchInput" placeholder="মামলা নং, আদালত, থানা, ধারা বা আসামী খুঁজুন..." oninput="renderCasesList()" />
+        </div>
+        <div class="pill-tabs" id="caseStatusTabs">
+          <button class="pill active" data-status="all" onclick="setCaseStatusFilter('all')">সব</button>
+          <button class="pill" data-status="চলমান" onclick="setCaseStatusFilter('চলমান')">চলমান</button>
+          <button class="pill" data-status="স্থগিত" onclick="setCaseStatusFilter('স্থগিত')">স্থগিত</button>
+          <button class="pill" data-status="নিষ্পত্তি" onclick="setCaseStatusFilter('নিষ্পত্তি')">নিষ্পত্তি</button>
+        </div>
+        <div id="allCasesList" class="card-list"></div>
+      </section>
+
+      <!-- VIEW 4: ACCUSED DIRECTORY -->
+      <section id="view-accused" class="view">
+        <div class="search-row">
+          <input type="text" id="accusedSearchInput" placeholder="আসামীর নাম, পিতা, মোবাইল বা ঠিকানা খুঁজুন..." oninput="renderAccusedList()" />
+          <button class="btn btn-primary btn-sm" onclick="openAccusedModal()">+ আসামী</button>
+        </div>
+        <div id="accusedListContainer" class="card-list"></div>
+      </section>
+
+      <!-- VIEW 5: FEES TRACKER -->
+      <section id="view-fees" class="view">
+        <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr);">
+          <div class="stat-card blue">
+            <span class="stat-num" id="feeTotal">0</span>
+            <span class="stat-label">মোট ফিস</span>
+          </div>
+          <div class="stat-card teal">
+            <span class="stat-num" id="feePaid">0</span>
+            <span class="stat-label">আদায়</span>
+          </div>
+          <div class="stat-card danger">
+            <span class="stat-num" id="feeDue">0</span>
+            <span class="stat-label">বকেয়া</span>
+          </div>
+        </div>
+        <div class="section-header">
+          <h3>মামলা ভিত্তিক ফিস হিসাব</h3>
+        </div>
+        <div id="feesListContainer" class="card-list"></div>
+      </section>
+
+      <!-- VIEW 6: GOOGLE DRIVE & BACKUP -->
+      <section id="view-sync" class="view">
+        <div class="card">
+          <h3>☁️ গুগল ড্রাইভ অটো সিঙ্ক (১-ক্লিক)</h3>
+          <p class="muted">আপনার নিজস্ব Google Drive-এ সরাসরি সব মামলা ও আসামীর তথ্য সেভ এবং রিস্টোর করুন।</p>
+          <div class="sync-status-box" id="lastSyncInfo">শেষ সিঙ্ক: কখনো করা হয়নি</div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="syncToGoogleDrive()">⬆️ Drive-এ ব্যাকআপ দিন</button>
+            <button class="btn btn-outline" onclick="restoreFromGoogleDrive()">⬇️ Drive থেকে রিস্টোর</button>
+          </div>
+          <p class="muted" style="margin-top:10px;font-size:12px;">* এটি ব্যবহারের জন্য সেটিংসে Google Apps Script URL সেট করতে হবে।</p>
+        </div>
+
+        <div class="card">
+          <h3>📤 সহজ অফলাইন / ফাইল ব্যাকআপ (Drive Share)</h3>
+          <p class="muted">কোনো সেটআপ ছাড়াই ব্যাকআপ ফাইল তৈরি করে ফোনের Share অপশন দিয়ে **"Save to Drive"** করুন।</p>
+          <div class="btn-row">
+            <button class="btn btn-teal" onclick="exportBackupFile()">💾 ব্যাকআপ ফাইল শেয়ার/সেভ</button>
+            <label class="btn btn-outline" style="text-align:center;cursor:pointer;">
+              📂 ফাইল থেকে রিস্টোর
+              <input type="file" id="restoreFileInput" accept=".json" hidden onchange="importBackupFile(event)" />
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: SETTINGS -->
+      <section id="view-settings" class="view">
+        <div class="card">
+          <h3>👨‍⚖️ প্রোফাইল ও চেম্বার তথ্য</h3>
+          <div class="form-group">
+            <label>অ্যাডভোকেটের নাম</label>
+            <input type="text" id="setAdvocateName" />
+          </div>
+          <div class="form-group">
+            <label>চেম্বার / বারের নাম</label>
+            <input type="text" id="setChamberName" />
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="saveProfileSettings()">প্রোফাইল সেভ করুন</button>
+        </div>
+
+        <div class="card">
+          <h3>☁️ গুগল ড্রাইভ সিঙ্ক সেটআপ</h3>
+          <div class="form-group">
+            <label>Google Apps Script Web App URL</label>
+            <input type="url" id="setDriveUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+          </div>
+          <div class="form-group">
+            <label>Secret Key (স্ক্রিপ্টের সাথে মিল রেখে)</label>
+            <input type="text" id="setDriveSecret" placeholder="my-secret-123" />
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="saveDriveSettings()">ড্রাইভ সেটিং সেভ করুন</button>
+        </div>
+
+        <div class="card">
+          <h3>🔒 নিরাপত্তা ও থিম</h3>
+          <div class="toggle-row">
+            <span>অ্যাপ খোলার সময় পাসওয়ার্ড চাইবে</span>
+            <input type="checkbox" id="setRequireLogin" onchange="toggleRequireLogin()" />
+          </div>
+          <div class="toggle-row">
+            <span>ডার্ক মোড (Dark Theme)</span>
+            <input type="checkbox" id="setDarkMode" onchange="toggleDarkMode()" />
+          </div>
+          <hr style="margin: 12px 0; border-color: var(--border);" />
+          <div class="form-group">
+            <label>নতুন পাসওয়ার্ড পরিবর্তন</label>
+            <input type="password" id="setNewPass" placeholder="নতুন পাসওয়ার্ড লিখুন" />
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="changePassword()">পাসওয়ার্ড পরিবর্তন করুন</button>
+        </div>
+
+        <div class="card">
+          <h3>🧪 ডেমো ও ডেটা ম্যানেজমেন্ট</h3>
+          <div class="btn-row">
+            <button class="btn btn-outline btn-sm" onclick="loadDemoData()">নমুনা ডেটা যোগ করুন</button>
+            <button class="btn btn-danger btn-sm" onclick="clearAllData()">সব ডেটা মুছুন</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button class="bnav-item active" data-view="dashboard" onclick="switchView('dashboard')">
+        <span>🏠</span><small>ড্যাশবোর্ড</small>
+      </button>
+      <button class="bnav-item" data-view="causelist" onclick="switchView('causelist')">
+        <span>📅</span><small>কজ লিস্ট</small>
+      </button>
+      <button class="bnav-item" data-view="cases" onclick="switchView('cases')">
+        <span>📁</span><small>মামলা</small>
+      </button>
+      <button class="bnav-item" data-view="accused" onclick="switchView('accused')">
+        <span>👥</span><small>আসামী</small>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL 1: ADD / EDIT CASE -->
+  <div id="caseFormModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="caseModalTitle">নতুন মামলা যোগ করুন</h3>
+        <button class="icon-btn" onclick="closeModal('caseFormModal')">✕</button>
+      </div>
+      <form id="caseForm" class="modal-body">
+        <input type="hidden" id="cfId" />
+        <div class="form-row">
+          <div class="form-group">
+            <label>মামলার ধরন</label>
+            <select id="cfType">
+              <option value="জি.আর (GR)">জি.আর (GR)</option>
+              <option value="সি.আর (CR)">সি.আর (CR)</option>
+              <option value="দায়রা (Sessions)">দায়রা (Sessions)</option>
+              <option value="দেওয়ানী (Civil)">দেওয়ানী (Civil)</option>
+              <option value="নারী ও শিশু">নারী ও শিশু</option>
+              <option value="মিস কেস / জামিন">মিস কেস / জামিন</option>
+              <option value="আপিল / রিভিশন">আপিল / রিভিশন</option>
+              <option value="অন্যান্য">অন্যান্য</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>মামলা নম্বর *</label>
+            <input type="text" id="cfNumber" placeholder="যেমন: ১৪৫/২০২৬" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>আদালতের নাম *</label>
+          <input type="text" id="cfCourt" placeholder="যেমন: সিজেএম আদালত / যুগ্ম জেলা জজ-১" required />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>থানা</label>
+            <input type="text" id="cfThana" placeholder="থানার নাম" />
+          </div>
+          <div class="form-group">
+            <label>আইনের ধারা (Sections)</label>
+            <input type="text" id="cfSection" placeholder="যেমন: ৩০২/৩৪ পেনাল কোড" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>বাদী / মক্কেলের নাম</label>
+            <input type="text" id="cfClient" placeholder="বাদী বা মক্কেলের নাম" />
+          </div>
+          <div class="form-group">
+            <label>মোবাইল নম্বর</label>
+            <input type="tel" id="cfClientPhone" placeholder="017XXXXXXXX" />
+          </div>
+        </div>
+
+        <!-- Accused Selector inside Case Form -->
+        <div class="form-group">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <label style="margin:0;">আসামী নির্বাচন করুন (একাধিক হতে পারে)</label>
+            <button type="button" class="btn-link" onclick="toggleQuickAccusedBox()">+ নতুন আসামী</button>
+          </div>
+          <div id="quickAccusedBox" class="quick-accused-box hidden">
+            <input type="text" id="qaName" placeholder="আসামীর নাম *" />
+            <input type="text" id="qaFather" placeholder="পিতা/স্বামীর নাম" />
+            <input type="tel" id="qaPhone" placeholder="মোবাইল" />
+            <button type="button" class="btn btn-sm btn-teal" onclick="saveQuickAccused()">যোগ করে সিলেক্ট করুন</button>
+          </div>
+          <div id="cfAccusedChecklist" class="accused-checklist"></div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>পূর্ববর্তী তারিখ</label>
+            <input type="date" id="cfPrevDate" />
+          </div>
+          <div class="form-group">
+            <label>পরবর্তী শুনানির তারিখ *</label>
+            <input type="date" id="cfNextDate" required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>ধার্য বিষয় (Stage)</label>
+            <input type="text" id="cfStage" placeholder="জামিন / চার্জ / সাক্ষ্য / যুক্তিতর্ক" />
+          </div>
+          <div class="form-group">
+            <label>অবস্থা (Status)</label>
+            <select id="cfStatus">
+              <option value="চলমান">চলমান</option>
+              <option value="স্থগিত">স্থগিত</option>
+              <option value="নিষ্পত্তি">নিষ্পত্তি</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>ধার্য ফিস (টাকা)</label>
+            <input type="number" id="cfTotalFee" value="0" min="0" />
+          </div>
+          <div class="form-group">
+            <label>আদায়কৃত ফিস (টাকা)</label>
+            <input type="number" id="cfPaidFee" value="0" min="0" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>মামলার সংক্ষিপ্ত বিবরণ / আদেশনামা</label>
+          <textarea id="cfNotes" rows="3" placeholder="গুরুত্বপূর্ণ নোট বা আদালতের আদেশ লিখুন..."></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full">মামলা সেভ করুন</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: CASE DETAIL -->
+  <div id="caseDetailModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="cdTitle">মামলার বিবরণ</h3>
+        <button class="icon-btn" onclick="closeModal('caseDetailModal')">✕</button>
+      </div>
+      <div id="cdBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: UPDATE HEARING / NEXT DATE -->
+  <div id="hearingModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>📅 তারিখ ও আদেশ আপডেট</h3>
+        <button class="icon-btn" onclick="closeModal('hearingModal')">✕</button>
+      </div>
+      <form id="hearingForm" class="modal-body">
+        <input type="hidden" id="hfCaseId" />
+        <div class="form-group">
+          <label>আজকের / শুনানির তারিখ</label>
+          <input type="date" id="hfDate" required />
+        </div>
+        <div class="form-group">
+          <label>আদালতের আদেশ / আজকের কার্যক্রম *</label>
+          <textarea id="hfOrder" rows="3" placeholder="যেমন: আসামী হাজিরা দিয়েছে, সাক্ষ্য গ্রহণ মুলতবি..." required></textarea>
+        </div>
+        <div class="form-group">
+          <label>পরবর্তী ধার্য তারিখ *</label>
+          <input type="date" id="hfNextDate" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>পরবর্তী পর্যায় (Stage)</label>
+            <input type="text" id="hfStage" placeholder="যেমন: সাক্ষ্য গ্রহণ" />
+          </div>
+          <div class="form-group">
+            <label>অবস্থা</label>
+            <select id="hfStatus">
+              <option value="চলমান">চলমান</option>
+              <option value="স্থগিত">স্থগিত</option>
+              <option value="নিষ্পত্তি">নিষ্পত্তি</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">তারিখ আপডেট করুন</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 4: ADD / EDIT ACCUSED -->
+  <div id="accusedFormModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="accModalTitle">নতুন আসামী যোগ করুন</h3>
+        <button class="icon-btn" onclick="closeModal('accusedFormModal')">✕</button>
+      </div>
+      <form id="accusedForm" class="modal-body">
+        <input type="hidden" id="afId" />
+        <div class="form-group">
+          <label>আসামীর পূর্ণ নাম *</label>
+          <input type="text" id="afName" placeholder="নাম লিখুন" required />
+        </div>
+        <div class="form-group">
+          <label>পিতা / স্বামীর নাম</label>
+          <input type="text" id="afFather" placeholder="পিতা বা স্বামীর নাম" />
+        </div>
+        <div class="form-group">
+          <label>মোবাইল নম্বর</label>
+          <input type="tel" id="afPhone" placeholder="017XXXXXXXX" />
+        </div>
+        <div class="form-group">
+          <label>ঠিকানা</label>
+          <textarea id="afAddress" rows="2" placeholder="গ্রাম, থানা, জেলা"></textarea>
+        </div>
+        <div class="form-group">
+          <label>এনআইডি / অতিরিক্ত নোট</label>
+          <input type="text" id="afNote" placeholder="NID বা জামিন সংক্রান্ত তথ্য" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">আসামী সেভ করুন</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 5: ACCUSED PROFILE (WITH CASE COUNT & CASE LIST) -->
+  <div id="accusedProfileModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>👤 আসামীর প্রোফাইল</h3>
+        <button class="icon-btn" onclick="closeModal('accusedProfileModal')">✕</button>
+      </div>
+      <div id="apBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
