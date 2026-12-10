@@ -1,0 +1,12 @@
+{
+  "name": "law-diary-pro",
+  "version": "1.0.0",
+  "description": "Professional Offline Law Diary with Google Drive Sync",
+  "dependencies": {
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/cli": "^8.0.0",
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/filesystem": "^8.0.0",
+    "@capacitor/share": "^8.0.0"
+  }
+}
